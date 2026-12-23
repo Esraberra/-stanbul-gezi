@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2d1748">
+  <meta name="description" content="24 Aralık 2026 İstanbul gezi programı, haritası ve durak takibi.">
+  <title>İstanbul Gezi Rehberi · 24 Aralık 2026</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #291d36;
+      --muted: #63576e;
+      --paper: #fff;
+      --base: #f6f4f8;
+      --line: #e5dfeb;
+      --purple: #6a36a2;
+      --purple-dark: #4d237b;
+      --purple-soft: #f0e8f8;
+      --purple-light: #ddc6fa;
+      --green: #166747;
+      --green-soft: #eaf6ee;
+      --amber: #825015;
+      --amber-soft: #fff3db;
+      --radius: 19px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--base); color: var(--ink); }
+    button, a, input, summary { touch-action: manipulation; }
+    button, input { font: inherit; }
+    button, summary { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .65; }
+    a { color: var(--purple-dark); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid #287eaf; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    p, h1, h2, h3 { margin: 0; }
+    .shell { width: min(100% - 36px, 980px); margin-inline: auto; }
+    .hero {
+      color: #fff;
+      background: radial-gradient(ellipse at 100% 0%, #64368d, transparent 75%), #2d1748;
+      padding-block: calc(28px + env(safe-area-inset-top)) 26px;
+    }
+    .hero-body { display: grid; gap: 20px 38px; align-items: end; }
+    .hero-date {
+      color: #f0deff; font-size: .85rem; font-weight: 700; letter-spacing: .035em;
+    }
+    h1 {
+      font-size: clamp(2.45rem, 8.9vw, 4.75rem);
+      line-height: 1.03; letter-spacing: -.055em; margin-block: .16em .12em;
+    }
+    .target { color: #efe1fb; font-size: .94rem; line-height: 1.45; }
+    .target strong { color: white; }
+    .progress-card {
+      min-width: 0; border: 1px solid #ffffff40; border-radius: 16px;
+      background: #ffffff16; padding: 13px 15px;
+    }
+    .progress-top, .progress-meta {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 6px 14px;
+    }
+    .progress-label { font-weight: 700; font-size: .92rem; }
+    #percent { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .progress-meta { color: #f0defa; font-size: .78rem; margin-top: 7px; flex-wrap: wrap; }
+    progress {
+      display: block; width: 100%; height: 8px; appearance: none; border: 0;
+      border-radius: 10px; overflow: hidden; color: #d4a9fc; background: #ffffff38;
+      margin-top: 6px;
+    }
+    progress::-webkit-progress-bar { background: #ffffff38; border-radius: 10px; }
+    progress::-webkit-progress-value { background: #d4a9fc; border-radius: 10px; }
+    progress::-moz-progress-bar { background: #d4a9fc; border-radius: 10px; }
+    main { display: grid; gap: 20px; padding-block: 18px 22px; }
+    section[id] { scroll-margin-top: 12px; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .section-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px 16px; flex-wrap: wrap; padding: 13px 15px;
+    }
+    h2 { font-size: 1.3rem; line-height: 1.18; letter-spacing: -.025em; }
+    .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .button {
+      display: inline-flex; min-height: 44px; justify-content: center; align-items: center;
+      gap: .35em; padding: 8px 12px; border: 1px solid var(--line); border-radius: 11px;
+      background: var(--paper); color: var(--purple-dark); font-weight: 700;
+      font-size: .875rem; line-height: 1.2; text-align: center; text-decoration: none;
+    }
+    .button:hover { background: var(--purple-soft); }
+    .button.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .button.primary:hover { background: var(--purple-dark); }
+    .map-wrap {
+      margin-inline: 9px; isolation: isolate; border: 1px solid #dcd5e5;
+      border-radius: 13px; overflow: hidden; background: #e1e8ec; position: relative;
+    }
+    #map { height: clamp(310px, 52svh, 545px); min-height: 310px; }
+    .map-fallback {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      padding: 20px; text-align: center; font-weight: 650; color: var(--ink);
+    }
+    .leaflet-container { font-family: inherit; background: #e1e8ec; }
+    .leaflet-container .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+    .leaflet-popup-content { margin: 16px; font-size: .87rem; }
+    .leaflet-popup-content h3 { font-size: 1rem; margin: 0 18px 5px 0; }
+    .leaflet-popup-content p { margin: 5px 0 8px; }
+    .leaflet-popup-content .button { padding-inline: 9px; }
+    .leaflet-container a.leaflet-popup-close-button { width: 40px; height: 40px; line-height: 40px; }
+    .leaflet-marker-icon:focus-visible { outline: 3px solid #287eaf; outline-offset: 1px; }
+    .map-pin {
+      display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%;
+      color: white; background: var(--purple-dark); border: 2px solid #fff;
+      box-shadow: 0 1px 5px #2d17486b; font-size: .79rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .map-pin.done { background: var(--green); }
+    .map-pin.skipped { background: #795a44; }
+    .map-pin.next { background: #fff; color: var(--purple-dark); border-color: var(--purple-dark); }
+    .map-pin.next::after {
+      content: ""; position: absolute; inset: -3px; border: 2px solid #fff; border-radius: 50%;
+      pointer-events: none;
+    }
+    .route-arrow {
+      display: grid; width: 16px; height: 16px; place-items: center;
+      font-size: 16px; line-height: 1; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+    }
+    .map-footer { padding: 10px 15px 13px; }
+    .legend { display: flex; gap: 5px 15px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+    .legend li { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: .77rem; }
+    .swatch { width: 17px; border-top: 4px solid var(--mode-color); border-radius: 3px; }
+    .map-note, .note { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .map-note { margin-top: 8px; }
+    .map-status { font-size: .85rem; margin-top: 6px; color: var(--purple-dark); }
+    .map-status:empty, .note:empty, .stop-state:empty { display: none; }
+    .next-panel {
+      padding: 16px; border-color: #ded0ed; background: linear-gradient(130deg, #f6eefc, #fff 80%);
+    }
+    .next-panel h2 { color: var(--purple-dark); font-size: 1rem; }
+    .next-grid { display: grid; gap: 12px 20px; align-items: center; margin-top: 8px; }
+    .next-stop { display: flex; gap: 10px; align-items: start; }
+    .number {
+      display: inline-grid; place-items: center; flex: 0 0 auto; min-width: 31px; height: 31px;
+      padding-inline: 4px; border-radius: 10px; background: var(--purple-soft);
+      color: var(--purple-dark); font-size: .84rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .next-stop .number { background: var(--purple-dark); color: #fff; }
+    .next-name { font-size: clamp(1.22rem, 4.5vw, 1.7rem); line-height: 1.14; letter-spacing: -.025em; }
+    .next-time { color: var(--muted); font-size: .86rem; line-height: 1.45; margin-top: 4px; }
+    .next-clock { font-size: .83rem; margin-top: 4px; color: var(--purple-dark); font-weight: 650; }
+    .next-clock.late { color: #9b3c28; }
+    .next-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 9px; }
+    .next-actions .primary { min-height: 50px; grid-column: 1 / -1; font-size: 1rem; }
+    .next-actions .button:not(.primary) { background: transparent; border-color: transparent; }
+    .next-actions .button:not(.primary):hover { background: var(--purple-soft); }
+    .program { padding: 16px; }
+    .program-intro { margin-top: 5px; }
+    .stops { display: grid; list-style: none; padding: 0; margin: 14px 0 0; }
+    .stop {
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr);
+      column-gap: 6px; padding: 5px 5px 5px 0; align-items: start;
+    }
+    .stop.done { background: var(--green-soft); }
+    .stop.skipped { background: var(--amber-soft); }
+    .stop.done .number { background: #d4ebdc; color: var(--green); }
+    .stop.skipped .number { background: #f7e7cc; color: var(--amber); }
+    .check-control { display: grid; place-items: center; width: 44px; height: 48px; margin-top: 8px; }
+    .check-control input { width: 23px; height: 23px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .stop summary {
+      list-style: none; position: relative; display: grid; align-items: start;
+      grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px;
+      padding: 9px 4px 9px 0; border-radius: 8px; min-height: 49px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .stop summary::after {
+      content: ""; width: 8px; height: 8px; margin: 10px 4px 0 2px;
+      border: solid var(--purple-dark); border-width: 0 2px 2px 0; transform: rotate(45deg);
+    }
+    .stop details[open] summary::after { transform: translateY(4px) rotate(225deg); }
+    .stop-time {
+      display: block; color: var(--purple-dark); font-weight: 750;
+      font-variant-numeric: tabular-nums; font-size: .78rem; margin: 0 0 3px;
+    }
+    .stop-name { display: block; font-weight: 750; line-height: 1.27; }
+    .stop-mode { display: block; margin-top: 4px; font-size: .77rem; color: var(--muted); }
+    .stop-state { display: block; color: var(--green); font-size: .76rem; font-weight: 700; margin-top: 5px; }
+    .stop.skipped .stop-state { color: var(--amber); }
+    .stop-body { padding: 0 4px 8px 0; }
+    .stop-body .actions { margin-top: 8px; }
+    .source { display: inline-flex; min-height: 44px; align-items: center; font-size: .8rem; }
+    .buffer {
+      display: flex; flex-wrap: wrap; gap: 5px 12px; border-top: 1px solid var(--line);
+      padding: 14px 0 0 2px; font-size: .87rem; color: var(--purple-dark);
+    }
+    .buffer time { font-weight: 800; }
+    .bottom { color: var(--muted); font-size: .79rem; line-height: 1.55; padding-block: 0 16px; }
+    .bottom .button { margin-block: 5px; }
+    .dock {
+      position: sticky; bottom: 0; z-index: 5; background: #ffffff;
+      border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    }
+    .dock-inner { display: flex; justify-content: center; gap: 7px; }
+    .dock .button { flex: 1; max-width: 225px; }
+    .dock .button[aria-current="location"] { background: var(--purple-soft); border-color: #e4d4f3; }
+    html { scroll-padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
+    @media (min-width: 730px) {
+      .hero { padding-block: 36px 33px; }
+      .hero-body { grid-template-columns: minmax(0, 1fr) minmax(260px, .53fr); }
+      main { padding-top: 24px; }
+      .section-bar, .map-footer { padding-inline: 20px; }
+      .map-wrap { margin-inline: 12px; }
+      .next-panel, .program { padding: 20px; }
+      .next-grid { grid-template-columns: minmax(0, 1fr) 245px; }
+      .stop { column-gap: 8px; }
+      .stop summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+    }
+    @media (max-width: 365px) {
+      .shell { width: calc(100% - 24px); }
+      .section-bar { padding-inline: 11px; }
+      .button { padding-inline: 9px; }
+      .program { padding-inline: 11px; }
+    }
+  </style>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell hero-body">
+      <div>
+        <time class="hero-date" datetime="2026-12-24">24 Aralık 2026 · Perşembe</time>
+        <h1>İstanbul gezisi</h1>
+        <p class="target"><strong>16.00 hedefi</strong> · Palladium Ataşehir</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-top">
+          <label class="progress-label" for="progress">Gezi ilerlemesi</label>
+          <span id="percent">%0</span>
+        </div>
+        <progress id="progress" value="0" max="15"></progress>
+        <div class="progress-meta">
+          <span id="progress-count" aria-live="polite">0 / 15 tamamlandı</span>
+          <span id="istanbul-clock"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="panel" id="harita" aria-labelledby="map-title">
+      <div class="section-bar">
+        <h2 id="map-title">Rota haritası</h2>
+        <div class="actions">
+          <button type="button" class="button" id="fit-route">Tüm rota</button>
+          <button type="button" class="button" id="locate">Konumumu göster</button>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="map" aria-label="İstanbul gezi rotası haritası"></div>
+        <p class="map-fallback" id="map-fallback">Harita yükleniyor…</p>
+      </div>
+      <div class="map-footer">
+        <ul class="legend" id="legend" aria-label="Ulaşım türleri"></ul>
+        <p class="map-note">Kesik çizgiler yaklaşık güzergâhları gösterir. Harita için internet bağlantısı gerekir.</p>
+        <p class="map-status" id="map-status" role="status"></p>
+      </div>
+    </section>
+    <section class="panel next-panel" aria-labelledby="next-title">
+      <h2 id="next-title">Sıradaki durak</h2>
+      <div class="next-grid">
+        <div class="next-stop">
+          <span class="number" id="next-number" aria-hidden="true"></span>
+          <div>
+            <h3 class="next-name" id="next-name" aria-live="polite"></h3>
+            <p class="next-time" id="next-time"></p>
+            <p class="next-clock" id="next-clock"></p>
+          </div>
+        </div>
+        <div class="next-actions" id="next-actions">
+          <button type="button" class="button primary" id="complete-next">✓ Tamamlandı</button>
+          <button type="button" class="button" id="show-next">Haritada aç</button>
+          <button type="button" class="button" id="skip-next">Atla</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel program" id="program" aria-labelledby="program-title">
+      <h2 id="program-title">Gezi programı</h2>
+      <p class="note program-intro">Saatler tahmini plan saatleridir. Güncel seferleri işletmeciden kontrol et.</p>
+      <ol class="stops" id="stops"></ol>
+      <p class="buffer"><time datetime="2026-12-24T15:00:00+03:00">15.00–16.00</time> <span>Zaman tamponu</span></p>
+      <noscript><p>Durakları ve haritayı görmek için JavaScript’i aç.</p></noscript>
+    </section>
+  </main>
+  <footer class="shell bottom">
+    <p>İşaretler bu tarayıcıda saklanır. iPhone’da konum için sayfayı Safari’de HTTPS adresinden açıp konum izni ver.</p>
+    <p id="storage-status" class="note" role="status"></p>
+    <button type="button" class="button" id="reset-trip">Geziyi sıfırla</button>
+  </footer>
+  <nav class="dock" aria-label="Sayfa bölümleri">
+    <div class="shell dock-inner">
+      <a class="button" href="#harita" aria-current="location">Harita</a>
+      <a class="button" href="#program">Program</a>
+    </div>
+  </nav>
+  <script>
+    "use strict";
+
+    const date = "2026-12-24";
+    const storeKey = "istanbul-gezi:2026-12-24:v1";
+    const planDate = (time) => Date.parse(date + "T" + time + ":00+03:00");
+    const istanbul = { timeZone: "Europe/Istanbul" };
+    const clock = new Intl.DateTimeFormat("tr-TR", { ...istanbul, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const day = new Intl.DateTimeFormat("sv-SE", { ...istanbul, year: "numeric", month: "2-digit", day: "2-digit" });
+    const stamp = new Intl.DateTimeFormat("tr-TR", { ...istanbul, day: "numeric", month: "short", year: "numeric" });
+    const showTime = (time) => time.replace(":", ".");
+    const minutes = (begin, end) => (planDate(end) - planDate(begin)) / 60000;
+    const id = (name) => document.getElementById(name);
+
+    /** @typedef {[number, number]} Point */
+    /** @typedef {"walking" | "transit" | "driving"} TravelMode */
+    /** @typedef {{id: number, name: string, start: string, end: string, mode: string, point: Point,
+      * note: string, source: string, sourceLabel?: string, origin?: Point, destination?: Point, travel?: TravelMode}} Stop */
+    /** @typedef {{status: "done", at: string} | {status: "skipped"}} StopState */
+
+    /** @type {Record<string, Point>} */
+    const place = {
+      kadikoy: [40.993065, 29.022535],
+      kabatasPier: [41.032847, 28.994256],
+      coast: [41.034057, 28.992398],
+      kabatasF1: [41.0347, 28.993],
+      taksimF1: [41.036857, 28.986513],
+      taksimM2: [41.036990, 28.985813],
+      church: [41.032448, 28.976709],
+      pera: [41.031806, 28.975194],
+      minoa: [41.029916, 28.973299],
+      sishane: [41.029537, 28.972011],
+      osmanbey: [41.054513, 28.987250],
+      showroom: [41.056765, 28.986182],
+      mahir: [41.052822, 28.986849],
+      nisantasi: [41.049910, 28.991680],
+      wien: [41.048085, 28.994365],
+      kabatasDentur: [41.035563, 28.994188],
+      uskudarDentur: [41.027966, 29.015734],
+      palladium: [40.985823, 29.100149],
+    };
+
+    const m2 = "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M2";
+    const f1 = "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=F1";
+    const dentur = "https://www.denturavrasya.com/tr-TR/hatlarimiz/uskudar-kabatas";
+
+    // Çizgiler, OpenStreetMap verisinden hazırlanmış ve bu dosyaya gömülmüştür.
+    /** @type {Record<string, {points: Point[], approximate: boolean}[]>} */
+    const geometry = {
+      coast: [
+        { approximate: false, points: [
+          [41.032847,28.994256], [41.0332,28.993599], [41.033133,28.993538], [41.033312,28.993195],
+          [41.033189,28.993084], [41.033783,28.992504], [41.033839,28.992393], [41.033632,28.992142],
+          [41.033707,28.992024], [41.034033,28.992438], [41.034057,28.992398]
+        ] },
+        { approximate: false, points: [
+          [41.034057,28.992398], [41.034033,28.992438], [41.034205,28.992651], [41.03462,28.99305],
+          [41.0347,28.993]
+        ] }
+      ],
+      beyoglu: [
+        { approximate: false, points: [
+          [41.036857,28.986513], [41.036976,28.986401], [41.036864,28.986363], [41.036844,28.986303],
+          [41.036939,28.985781], [41.036811,28.985573], [41.036594,28.985011], [41.036324,28.984762],
+          [41.035901,28.983253], [41.034038,28.978624], [41.033512,28.977221], [41.033339,28.976879],
+          [41.033175,28.976739], [41.032491,28.976406], [41.032448,28.976709]
+        ] },
+        { approximate: false, points: [
+          [41.032448,28.976709], [41.032491,28.976406], [41.032278,28.976307], [41.032528,28.975621],
+          [41.03263,28.975109], [41.032427,28.975135], [41.03197,28.975014], [41.031806,28.975194]
+        ] },
+        { approximate: false, points: [
+          [41.031806,28.975194], [41.03197,28.975014], [41.03143,28.97471], [41.031288,28.974564],
+          [41.031223,28.974461], [41.031204,28.974298], [41.031231,28.974039], [41.031146,28.973889],
+          [41.030695,28.973547], [41.030367,28.973366], [41.029971,28.973222], [41.029916,28.973299]
+        ] },
+        { approximate: false, points: [
+          [41.029916,28.973299], [41.029971,28.973222], [41.029446,28.97296], [41.029664,28.972155],
+          [41.029717,28.971786], [41.029557,28.971855], [41.029537,28.972011]
+        ] }
+      ],
+      sisli: [
+        { approximate: false, points: [
+          [41.054513,28.98725], [41.054444,28.987295], [41.054436,28.987156], [41.055349,28.987015],
+          [41.055484,28.986257], [41.057046,28.986024], [41.056765,28.986182]
+        ] },
+        { approximate: false, points: [
+          [41.056765,28.986182], [41.057046,28.986024], [41.055484,28.986257], [41.053901,28.986396],
+          [41.053707,28.987158], [41.052976,28.987287], [41.052822,28.986849]
+        ] },
+        { approximate: false, points: [
+          [41.052822,28.986849], [41.052976,28.987287], [41.051337,28.98749], [41.050713,28.987518],
+          [41.050728,28.987963], [41.05088,28.989114], [41.051348,28.99002], [41.050962,28.990503],
+          [41.05111,28.990718], [41.050946,28.990711], [41.050917,28.990668], [41.049775,28.991768],
+          [41.04991,28.99168]
+        ] },
+        { approximate: false, points: [
+          [41.04991,28.99168], [41.049775,28.991768], [41.05013,28.991416], [41.050144,28.99144],
+          [41.049761,28.991813], [41.048332,28.993027], [41.048821,28.99425], [41.04846,28.99448],
+          [41.048157,28.994482], [41.048085,28.994365]
+        ] },
+        { approximate: false, points: [
+          [41.048085,28.994365], [41.048157,28.994482], [41.04846,28.99448], [41.048759,28.994301],
+          [41.049029,28.995024], [41.050975,28.993463], [41.052152,28.991988], [41.052054,28.991874],
+          [41.053171,28.990564], [41.053772,28.989075], [41.054221,28.987185], [41.054436,28.987156],
+          [41.054444,28.987295], [41.054513,28.98725]
+        ] }
+      ],
+      transfer: [
+        { approximate: false, points: [
+          [41.0347,28.993], [41.03462,28.99305], [41.034905,28.993244], [41.034879,28.993337],
+          [41.03514,28.993403], [41.035555,28.993801], [41.035556,28.994056], [41.035657,28.994157],
+          [41.035599,28.994256], [41.035563,28.994188]
+        ] }
+      ],
+      taxi: [
+        { approximate: true, points: [
+          [41.027966,29.015734], [41.027705,29.015874], [41.027373,29.015511], [41.027269,29.015459],
+          [41.027176,29.015519], [41.026613,29.014878], [41.026013,29.015416], [41.025754,29.015539],
+          [41.023254,29.015778], [41.022401,29.015909], [41.022039,29.016053], [41.02174,29.016234],
+          [41.021654,29.016412], [41.021676,29.016664], [41.020509,29.017489], [41.017819,29.021373],
+          [41.015396,29.020232], [41.014399,29.019916], [41.013868,29.020423], [41.013306,29.020747],
+          [41.01309,29.020699], [41.013065,29.020479], [41.012968,29.020296], [41.012643,29.020145],
+          [41.01137,29.020837], [41.010542,29.021448], [41.005623,29.025693], [41.005251,29.02581],
+          [41.005011,29.025669], [41.004933,29.025388], [41.005044,29.024981], [41.005223,29.024773],
+          [41.005402,29.024697], [41.005535,29.024751], [41.005635,29.024918], [41.005015,29.028941],
+          [41.000997,29.049644], [41.000028,29.053045], [40.988942,29.082646], [40.988593,29.083263],
+          [40.987138,29.08658], [40.985727,29.089212], [40.98499,29.090356], [40.98461,29.090723],
+          [40.984506,29.09072], [40.984456,29.090585], [40.984723,29.09007], [40.984947,29.089836],
+          [40.98591,29.090432], [40.985993,29.090708], [40.986184,29.092343], [40.986157,29.092455],
+          [40.98532,29.093058], [40.985283,29.093167], [40.986739,29.09566], [40.985596,29.097043],
+          [40.984883,29.098181], [40.984802,29.09863], [40.98465,29.098697], [40.984583,29.098874],
+          [40.984541,29.099083], [40.98465,29.099874], [40.984995,29.100549], [40.985209,29.100193],
+          [40.985823,29.100149]
+        ] }
+      ],
+      ferry1: [
+        { approximate: true, points: [
+          [40.993065,29.022535], [40.994304,29.019045], [40.994805,29.01842], [41.001151,29.008606],
+          [41.0109,29.001875], [41.011319,29.001644], [41.011785,29.001513], [41.016965,29.000491],
+          [41.032614,28.995117], [41.032846,28.994964], [41.032987,28.99477], [41.033068,28.994476],
+          [41.032847,28.994256]
+        ] }
+      ],
+      ferry2: [
+        { approximate: true, points: [
+          [41.035563,28.994188], [41.033952,28.995533], [41.028486,29.014989], [41.028329,29.015343],
+          [41.028044,29.015784], [41.027966,29.015734]
+        ] }
+      ],
+      f1: [
+        { approximate: false, points: [
+          [41.034105,28.991939], [41.035006,28.990162], [41.035183,28.98986], [41.03547,28.989294],
+          [41.035605,28.98898], [41.036857,28.986513]
+        ] }
+      ],
+      m2: [
+        { approximate: false, points: [
+          [41.028718,28.972932], [41.028167,28.972803], [41.029979,28.976287], [41.030504,28.977152],
+          [41.035172,28.984355], [41.035581,28.984796], [41.035949,28.985094], [41.036309,28.985248],
+          [41.038934,28.986028], [41.040969,28.986724], [41.041472,28.986843], [41.041987,28.986904],
+          [41.044487,28.986803], [41.045272,28.98683], [41.045932,28.986924], [41.048655,28.987734],
+          [41.049484,28.987828], [41.051088,28.987873], [41.052792,28.987624]
+        ] },
+        { approximate: false, points: [
+          [41.052792,28.987624], [41.051088,28.987873], [41.049484,28.987828], [41.048655,28.987734],
+          [41.045932,28.986924], [41.04488,28.986804], [41.041987,28.986904], [41.041472,28.986843],
+          [41.040969,28.986724], [41.038934,28.986028], [41.037216,28.985513], [41.03699,28.985813]
+        ] }
+      ],
+    };
+
+    function middlePoint(points) {
+      const lengths = points.slice(1).map((point, index) => Math.hypot(
+        (point[1] - points[index][1]) * .755, point[0] - points[index][0]
+      ));
+      let remaining = lengths.reduce((sum, length) => sum + length, 0) / 2;
+      for (let index = 0; index < lengths.length; index += 1) {
+        if (remaining <= lengths[index] && lengths[index] > 0) {
+          const [a, b] = points.slice(index, index + 2);
+          const fraction = remaining / lengths[index];
+          return [a[0] + (b[0] - a[0]) * fraction, a[1] + (b[1] - a[1]) * fraction];
+        }
+        remaining -= lengths[index];
+      }
+      return points[0];
+    }
+
+    /** @type {Stop[]} */
+    const trip = [
+      {
+        id: 1, name: "Kadıköy → Kabataş vapuru", start: "08:10", end: "08:40", mode: "Vapur",
+        point: place.kadikoy, origin: place.kadikoy, destination: place.kabatasPier, travel: "transit",
+        note: "Şehir Hatları. Kadıköy Yeni İskele’den Kabataş’a.",
+        source: "https://sehirhatlari.istanbul/en/journeys/domestic-trips/inner-istanbul-ferry-lines/kadikoy-kabatas-766",
+        sourceLabel: "Şehir Hatları tarifesi",
+      },
+      {
+        id: 2, name: "Kabataş Sahili", start: "08:40", end: "09:00", mode: "Yürüyüş",
+        point: place.coast, note: "Kabataş Meydanı’nın sahil tarafında kısa yürüyüş. Ardından F1 girişine geç.",
+        source: "https://yandex.com.tr/maps/11508/istanbul/geo/kabatas_meydani/2196157697/",
+      },
+      {
+        id: 3, name: "Kabataş → Taksim F1", start: "09:00", end: "09:05", mode: "F1 füniküler",
+        point: place.taksimF1, origin: place.kabatasF1, travel: "transit",
+        note: "Kabataş’tan F1 ile Taksim’e çık. Harita işareti Taksim’deki varışı gösterir.",
+        source: f1, sourceLabel: "Metro İstanbul F1",
+      },
+      {
+        id: 4, name: "İstiklal Caddesi ve Sent Antuan Kilisesi", start: "09:05", end: "09:45", mode: "Yürüyüş",
+        point: place.church, origin: place.taksimF1,
+        note: "Taksim’den İstiklal Caddesi boyunca yürü. Kilisenin girişi İstiklal Caddesi No. 171’de.",
+        source: "https://www.haritamap.com/lokasyon/sent-antuan-kilisesi-74",
+      },
+      {
+        id: 5, name: "Pera Müzesi", start: "09:45", end: "10:30", mode: "Yürüyüş · Müze",
+        point: place.pera, note: "Meşrutiyet Caddesi No. 65. Perşembe açılışı 10.00. 09.45–10.00 arası giriş öncesi bekleme, 10.00–10.30 arası ziyaret için ayrıldı.",
+        source: "https://www.peramuzesi.org.tr/ziyaret", sourceLabel: "Müzenin ziyaret bilgisi",
+      },
+      {
+        id: 6, name: "Minoa Pera", start: "10:30", end: "11:00", mode: "Yürüyüş · Kitap ve kahve",
+        point: place.minoa, note: "Minoa’nın Pera şubesi, Meşrutiyet Caddesi No. 99. Buradan Şişhane Metro girişine yürü.",
+        source: "https://minoa.com/pages/contact", sourceLabel: "Minoa şubeleri",
+      },
+      {
+        id: 7, name: "Şişhane → Osmanbey M2", start: "11:00", end: "11:10", mode: "M2 metro",
+        point: place.osmanbey, origin: place.sishane, travel: "transit",
+        note: "M2 ile Şişhane’den Taksim üzerinden Osmanbey’e. Harita işareti Osmanbey çıkışını gösterir.",
+        source: m2, sourceLabel: "Metro İstanbul M2",
+      },
+      {
+        id: 8, name: "Simpleqloth Showroom", start: "11:10", end: "11:50", mode: "Yürüyüş · Alışveriş",
+        point: place.showroom, note: "Bomonti showroom, Nakiye Elgün Sokak No. 54C, Şişli. Ziyaret randevulu. Osmanbey’den yürüyüşü bu süreye dahil et.",
+        source: "https://www.simpleqloth.com/pages/iletisim", sourceLabel: "Showroom ve randevu",
+      },
+      {
+        id: 9, name: "Simpleqloth → Mahir Lokantası yürüyüşü", start: "11:50", end: "12:00", mode: "Yürüyüş",
+        point: geometry.sisli ? middlePoint(geometry.sisli[1].points) : place.showroom,
+        origin: place.showroom, destination: place.mahir,
+        note: "Bomonti’deki showroom’dan Tavukçu Fethi Sokak’taki Mahir Lokantası’na yürü. İşaret, yürüyüşün ara noktasını gösterir.",
+        source: "https://www.openstreetmap.org/copyright", sourceLabel: "Yol ağı kaynağı",
+      },
+      {
+        id: 10, name: "Mahir Lokantası", start: "12:00", end: "12:45", mode: "Öğle yemeği",
+        point: place.mahir, note: "Cumhuriyet Mahallesi, Tavukçu Fethi Sokak No. 28B, Şişli.",
+        source: "https://yandex.com.tr/maps/org/mahir_lokantasi/93402587839/",
+      },
+      {
+        id: 11, name: "Nişantaşı, Abdi İpekçi çevresi", start: "12:45", end: "13:05", mode: "Yürüyüş",
+        point: place.nisantasi, note: "Nişantaşı’nda Abdi İpekçi Caddesi üzerinde mola ve kısa yürüyüş.",
+        source: "https://en.wikipedia.org/wiki/Abdi_%C4%B0pek%C3%A7i_Street",
+      },
+      {
+        id: 12, name: "Cafe Wien", start: "13:05", end: "13:40", mode: "Yürüyüş · Kahve",
+        point: place.wien, note: "Milli Reasürans Pasajı, Abdi İpekçi Caddesi No. 62, Nişantaşı.",
+        source: "https://yandex.com.tr/maps/org/cafe_wien/1120434121/",
+      },
+      {
+        id: 13, name: "Osmanbey → Taksim → Kabataş", start: "13:40", end: "13:55", mode: "Yürüyüş · M2 metro · F1 füniküler",
+        point: place.kabatasF1, origin: place.osmanbey, travel: "transit",
+        note: "Cafe Wien’den Osmanbey’e yürü. M2 ile Taksim’e, F1 ile Kabataş’a geç. Yürüyüş ve aktarma nedeniyle 15 dakika dar kalabilir.",
+        source: f1, sourceLabel: "Metro İstanbul aktarma bilgisi",
+      },
+      {
+        id: 14, name: "Kabataş → Üsküdar vapuru", start: "14:00", end: "14:10", mode: "Vapur / deniz motoru",
+        point: place.uskudarDentur, origin: place.kabatasDentur, travel: "transit",
+        note: "Kabataş Dentur iskelesinden Üsküdar Dentur iskelesine. Harita işareti Üsküdar’daki varışı gösterir.",
+        source: dentur, sourceLabel: "Dentur sefer bilgisi",
+      },
+      {
+        id: 15, name: "Üsküdar → Palladium Ataşehir, taksi", start: "14:10", end: "15:00", mode: "Taksi",
+        point: place.palladium, origin: place.uskudarDentur, travel: "driving",
+        note: "Üsküdar Dentur iskelesinden taksiye geç. Hedef Barbaros Mahallesi, Halk Caddesi No. 8, Ataşehir. Haritadaki taksi çizgisi yol ağından hesaplanan yaklaşık rotadır.",
+        source: "https://www.palladiumatasehir.com.tr/iletisim/", sourceLabel: "Palladium Ataşehir adresi",
+      },
+    ];
+
+    const modes = {
+      walk: { label: "Yürüyüş", color: "#7839ad" },
+      ferry: { label: "Vapur", color: "#0869ab" },
+      metro: { label: "M2 metro", color: "#087854" },
+      funicular: { label: "F1 füniküler", color: "#be3a53" },
+      taxi: { label: "Taksi", color: "#9a5a05" },
+    };
+
+    const directions = (stop, service) => {
+      const destination = (stop.destination || stop.point).join(",");
+      const mode = stop.travel || "walking";
+      const origin = stop.origin?.join(",");
+      if (service === "Google Maps") {
+        const params = new URLSearchParams({ api: "1", destination, travelmode: mode });
+        if (origin) params.set("origin", origin);
+        return "https://www.google.com/maps/dir/?" + params;
+      }
+      const params = new URLSearchParams({ daddr: destination, dirflg: { walking: "w", transit: "r", driving: "d" }[mode] });
+      if (origin) params.set("saddr", origin);
+      return "https://maps.apple.com/?" + params;
+    };
+
+    function node(tag, className, content) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (content !== undefined) element.textContent = content;
+      return element;
+    }
+
+    function externalLink(label, href, className) {
+      const link = node("a", className, label);
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      return link;
+    }
+
+    function mapLinks(stop) {
+      return ["Google Maps", "Apple Maps"].map((service) => {
+        const link = externalLink(service, directions(stop, service), "button");
+        link.setAttribute("aria-label", service + " ile yol tarifi: " + stop.name);
+        return link;
+      });
+    }
+
+    /** @type {Record<number, StopState>} */
+    let states = {};
+    function restore() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storeKey) || "{}");
+        const restored = {};
+        for (const stop of trip) {
+          const entry = stored?.[stop.id];
+          if (entry?.status === "skipped") restored[stop.id] = { status: "skipped" };
+          if (entry?.status === "done" && typeof entry.at === "string" && Number.isFinite(Date.parse(entry.at))) {
+            restored[stop.id] = { status: "done", at: entry.at };
+          }
+        }
+        states = restored;
+      } catch (error) {
+        states = {};
+        id("storage-status").textContent = error instanceof SyntaxError
+          ? "Önceki kayıt okunamadı. Yeni işaretler kaydedilebilir."
+          : "Tarayıcı depolaması kapalı. İşaretler yenilemeden sonra silinebilir.";
+      }
+    }
+
+    function save() {
+      try {
+        if (Object.keys(states).length) localStorage.setItem(storeKey, JSON.stringify(states));
+        else localStorage.removeItem(storeKey);
+        id("storage-status").textContent = "";
+      } catch {
+        id("storage-status").textContent = "İşaretler kaydedilemedi. Yenilemeden sonra önceki kayıt görünebilir.";
+      }
+    }
+
+    function changeStop(stop, status) {
+      if (!stop) return;
+      if (status === "done") states[stop.id] = { status, at: new Date().toISOString() };
+      else if (status === "skipped") states[stop.id] = { status };
+      else delete states[stop.id];
+      save();
+      render();
+    }
+
+    const range = (stop) => showTime(stop.start) + "–" + showTime(stop.end);
+    const duration = (stop) => minutes(stop.start, stop.end) + " dk";
+    const doneText = (entry) => {
+      const time = new Date(entry.at);
+      return "Tamamlandı · " + (day.format(time) === date ? "" : stamp.format(time) + " ") + showTime(clock.format(time));
+    };
+
+    const rows = new Map();
+    const markers = new Map();
+    let map;
+    let nextStop;
+
+    function makeStopRow(stop) {
+      const row = node("li", "stop");
+      row.dataset.stop = stop.id;
+      const label = node("label", "check-control");
+      const check = node("input");
+      check.type = "checkbox";
+      check.setAttribute("aria-label", stop.id + ". durağı tamamlandı olarak işaretle: " + stop.name);
+      check.addEventListener("change", () => changeStop(stop, check.checked ? "done" : undefined));
+      label.append(check);
+
+      const details = node("details");
+      const summary = node("summary");
+      const number = node("span", "number", stop.id);
+      number.setAttribute("aria-hidden", "true");
+      const copy = node("span");
+      const state = node("span", "stop-state");
+      copy.append(node("span", "stop-time", range(stop)), node("span", "stop-name", stop.name),
+        node("span", "stop-mode", stop.mode + " · " + duration(stop)), state);
+      summary.append(number, copy);
+
+      const body = node("div", "stop-body");
+      const actions = node("div", "actions");
+      const pin = node("button", "button", "Haritada aç");
+      pin.type = "button";
+      pin.addEventListener("click", () => showStopOnMap(stop));
+      const skip = node("button", "button", "Atla");
+      skip.type = "button";
+      skip.addEventListener("click", () => changeStop(stop, states[stop.id]?.status === "skipped" ? undefined : "skipped"));
+
+      actions.append(...mapLinks(stop), pin, skip);
+      body.append(node("p", "note", stop.note), actions,
+        externalLink(stop.sourceLabel || "Konum kaynağı", stop.source, "source"));
+      details.append(summary, body);
+      row.append(label, details);
+      rows.set(stop.id, { row, check, state, skip, pin });
+      return row;
+    }
+
+    function compareToPlan() {
+      const now = new Date();
+      id("istanbul-clock").textContent = "İstanbul saati " + showTime(clock.format(now));
+      const label = id("next-clock");
+      label.classList.remove("late");
+      if (!nextStop) {
+        label.textContent = "";
+        return;
+      }
+      const start = planDate(nextStop.start);
+      const end = planDate(nextStop.end);
+      const nowMs = now.getTime();
+      if (nowMs >= start && nowMs < end) {
+        label.textContent = "Planlanan saat aralığında";
+        return;
+      }
+      const late = nowMs >= end;
+      const span = Math.max(1, Math.ceil(Math.abs(nowMs - (late ? end : start)) / 60000));
+      const gap = span >= 1440
+        ? Math.floor(span / 1440) + " gün " + Math.floor(span % 1440 / 60) + " sa"
+        : span >= 60 ? Math.floor(span / 60) + " sa " + (span % 60) + " dk" : span + " dk";
+      label.textContent = late ? "Planlanan bitişten " + gap + " geçti" : "Planlanan başlangıca " + gap;
+      label.classList.toggle("late", late);
+    }
+
+    function render() {
+      const completed = trip.filter((stop) => states[stop.id]?.status === "done").length;
+      const skipped = trip.filter((stop) => states[stop.id]?.status === "skipped").length;
+      nextStop = trip.find((stop) => !states[stop.id]);
+      id("progress").value = completed;
+      id("percent").textContent = "%" + Math.round(completed / trip.length * 100);
+      id("progress-count").textContent = completed + " / " + trip.length + " tamamlandı" + (skipped ? " · " + skipped + " atlandı" : "");
+
+      id("next-number").hidden = !nextStop;
+      id("next-actions").hidden = !nextStop;
+      id("next-number").textContent = nextStop?.id ?? "";
+      id("next-name").textContent = nextStop?.name ?? "Gezi programı bitti";
+      id("next-time").textContent = nextStop
+        ? range(nextStop) + " · " + nextStop.mode + " · " + duration(nextStop)
+        : completed + " tamamlandı" + (skipped ? " · " + skipped + " atlandı" : "");
+
+      for (const stop of trip) {
+        const entry = states[stop.id];
+        const done = entry?.status === "done";
+        const skipped = entry?.status === "skipped";
+        const row = rows.get(stop.id);
+        row.check.checked = done;
+        row.row.classList.toggle("done", done);
+        row.row.classList.toggle("skipped", skipped);
+        row.state.textContent = done ? doneText(entry) : skipped ? "Atlandı" : "";
+        row.skip.hidden = done;
+        row.skip.textContent = skipped ? "Atlamayı geri al" : "Atla";
+        const marker = markers.get(stop.id)?.marker;
+        const markerElement = marker?.getElement();
+        if (markerElement) {
+          const pin = markerElement.firstElementChild;
+          pin.classList.toggle("done", done);
+          pin.classList.toggle("skipped", skipped);
+          pin.classList.toggle("next", nextStop?.id === stop.id);
+          markerElement.setAttribute("aria-label", stop.id + ". " + stop.name + (row.state.textContent ? " · " + row.state.textContent : ""));
+        }
+        if (marker?.isPopupOpen()) marker.setPopupContent(makePopup(stop));
+      }
+      compareToPlan();
+    }
+
+    function makePopup(stop) {
+      const popup = node("div");
+      popup.append(node("h3", "", stop.id + ". " + stop.name),
+        node("p", "", range(stop) + " · " + duration(stop) + " · " + stop.mode),
+        node("p", "", stop.note), node("div", "actions"));
+      const entry = states[stop.id];
+      if (entry) popup.insertBefore(node("p", "", entry.status === "done" ? doneText(entry) : "Atlandı"), popup.lastElementChild);
+      popup.lastElementChild.append(...mapLinks(stop));
+      return popup;
+    }
+
+    function addDirectionArrow(linePoints, fraction, color) {
+      const lengths = linePoints.slice(1).map((point, index) => map.distance(point, linePoints[index]));
+      let remaining = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+      for (let index = 0; index < lengths.length; index += 1) {
+        if (lengths[index] === 0 || remaining > lengths[index]) {
+          remaining -= lengths[index];
+          continue;
+        }
+        const a = linePoints[index];
+        const b = linePoints[index + 1];
+        const part = remaining / lengths[index];
+        const center = [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part];
+        const angle = Math.atan2(a[0] - b[0], (b[1] - a[1]) * .755) * 180 / Math.PI;
+        const arrow = node("span", "route-arrow", "➤");
+        arrow.style.color = color;
+        arrow.style.transform = "rotate(" + angle + "deg)";
+        L.marker(center, {
+          icon: L.divIcon({ className: "route-arrow-icon", html: arrow, iconSize: [16, 16] }),
+          pane: "route-arrows", interactive: false, keyboard: false,
+        }).addTo(map);
+        return;
+      }
+    }
+
+    function addLeg(mode, leg, label, arrowFractions = [.53]) {
+      const layer = L.polyline(leg.points, {
+        color: modes[mode].color, weight: mode === "walk" ? 4 : 5, opacity: .94,
+        dashArray: leg.approximate ? "7 8" : undefined,
+        className: "route-line route-" + mode + (leg.approximate ? " approximate" : ""),
+      });
+      layer.bindTooltip(label + (leg.approximate ? " · Yaklaşık güzergâh" : ""), { sticky: true });
+      layer.addTo(map);
+      for (const fraction of arrowFractions) addDirectionArrow(leg.points, fraction, modes[mode].color);
+      return layer.getBounds();
+    }
+
+    // Yakın duraklar açılış yakınlaştırmasında birbirini kapatmasın. İnce çizgi gerçek konuma bağlanır.
+    function spreadPins() {
+      const occupied = [];
+      const zoom = map.getZoom();
+      for (const stop of trip) {
+        const actual = map.project(stop.point, zoom);
+        let display = actual;
+        let best = Infinity;
+        for (const [x, y] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]]) {
+          for (const radius of [0, 20, 31, 43, 53, 65, 79, 97]) {
+            const candidate = actual.add([x * radius, y * radius]);
+            const offset = actual.distanceTo(candidate);
+            if (offset >= best || occupied.some((point) => point.distanceTo(candidate) < 32)) continue;
+            display = candidate;
+            best = offset;
+            break;
+          }
+        }
+        occupied.push(display);
+        const displayLocation = map.unproject(display, zoom);
+        const { marker, leader } = markers.get(stop.id);
+        marker.setLatLng(displayLocation);
+        leader.setLatLngs(best ? [stop.point, displayLocation] : []);
+      }
+    }
+
+    function openMap() {
+      id("harita").scrollIntoView({ block: "start" });
+      setNav("harita");
+    }
+
+    function showStopOnMap(stop) {
+      if (!map || !stop) return;
+      openMap();
+      map.setView(stop.point, Math.max(map.getZoom(), 17), { animate: false });
+      markers.get(stop.id).marker.openPopup();
+    }
+
+    function setNav(section) {
+      for (const link of document.querySelectorAll(".dock a")) {
+        if (link.hash === "#" + section) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    function initMap() {
+      if (!window.L) {
+        id("map-fallback").textContent = "Harita yüklenemedi. Bağlantını kontrol edip sayfayı yenile.";
+        return;
+      }
+      map = L.map("map", { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, zoomSnap: .25, maxZoom: 19 });
+      map.zoomControl.setPosition("topright");
+      map.getContainer().setAttribute("role", "region");
+      const zoomControls = map.zoomControl.getContainer();
+      for (const [selector, label] of [[".leaflet-control-zoom-in", "Yakınlaştır"], [".leaflet-control-zoom-out", "Uzaklaştır"]]) {
+        const control = zoomControls.querySelector(selector);
+        control.title = label;
+        control.setAttribute("aria-label", label);
+      }
+      const arrows = map.createPane("route-arrows");
+      arrows.style.zIndex = "420";
+      arrows.style.pointerEvents = "none";
+
+      const bounds = L.latLngBounds(trip.map((stop) => stop.point));
+      const reversed = (leg) => ({ ...leg, points: [...leg.points].reverse() });
+      const stopLine = (a, b) => ({ points: [a, b], approximate: true });
+      const walkingRoutes = [
+        ["coast", [place.kabatasPier, place.coast, place.kabatasF1]],
+        ["beyoglu", [place.taksimF1, place.church, place.pera, place.minoa, place.sishane]],
+        ["sisli", [place.osmanbey, place.showroom, place.mahir, place.nisantasi, place.wien, place.osmanbey]],
+        ["transfer", [place.kabatasF1, place.kabatasDentur]],
+      ];
+      for (const [area, waypoints] of walkingRoutes) {
+        const legs = geometry[area] || waypoints.slice(1).map((point, index) => stopLine(waypoints[index], point));
+        for (const leg of legs) bounds.extend(addLeg("walk", leg, "Yürüyüş"));
+      }
+      const funicular = geometry.f1?.[0] || stopLine(place.kabatasF1, place.taksimF1);
+      const metro = geometry.m2?.[0] || { points: [place.sishane, place.taksimM2, place.osmanbey], approximate: true };
+      const metroReturn = geometry.m2?.[1] || stopLine(place.osmanbey, place.taksimM2);
+      const transitLines = [
+        ["ferry", geometry.ferry1?.[0] || stopLine(place.kadikoy, place.kabatasPier), "Kadıköy → Kabataş · Vapur", [.55]],
+        ["ferry", geometry.ferry2?.[0] || stopLine(place.kabatasDentur, place.uskudarDentur), "Kabataş → Üsküdar · Deniz motoru", [.51]],
+        ["funicular", funicular, "Kabataş → Taksim · F1", [.30]],
+        ["funicular", reversed(funicular), "Taksim → Kabataş · F1", [.30]],
+        ["metro", metro, "Şişhane → Osmanbey · M2", [.29]],
+        ["metro", metroReturn, "Osmanbey → Taksim · M2", [.40]],
+        ["taxi", geometry.taxi?.[0] || stopLine(place.uskudarDentur, place.palladium), "Üsküdar → Palladium Ataşehir · Taksi", [.35, .71]],
+      ];
+      for (const [mode, leg, label, fractions] of transitLines) bounds.extend(addLeg(mode, leg, label, fractions));
+
+      for (const stop of trip) {
+        const pin = node("span", "map-pin", stop.id);
+        pin.setAttribute("aria-hidden", "true");
+        const marker = L.marker(stop.point, {
+          icon: L.divIcon({ className: "numbered-pin", html: pin, iconSize: [29, 29], popupAnchor: [0, -13] }),
+          title: stop.name, riseOnHover: true,
+        }).bindPopup(() => makePopup(stop), { maxWidth: 285, autoPanPadding: [18, 20] }).addTo(map);
+        const leader = L.polyline([], { color: "#514563", weight: 1.5, opacity: .75, interactive: false }).addTo(map);
+        markers.set(stop.id, { marker, leader });
+      }
+
+      const fit = () => {
+        map.closePopup();
+        map.fitBounds(bounds, { paddingTopLeft: [42, 60], paddingBottomRight: [41, 58], maxZoom: 15, animate: false });
+      };
+      let tilesLoaded = false;
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
+        maxZoom: 19,
+      });
+      let failedTile = false;
+      tiles.on("loading", () => { tilesLoaded = false; failedTile = false; });
+      tiles.on("tileload", () => { tilesLoaded = true; });
+      tiles.on("tileerror", () => { failedTile = true; });
+      tiles.on("load", () => {
+        if (failedTile && !tilesLoaded && !id("map-status").textContent) {
+          id("map-status").textContent = "Harita zemini yüklenemedi. İnternet bağlantını kontrol et.";
+        } else if (tilesLoaded && id("map-status").textContent.startsWith("Harita zemini")) {
+          id("map-status").textContent = "";
+        }
+      });
+      tiles.addTo(map);
+      map.on("zoomend", spreadPins);
+      fit();
+      spreadPins();
+      id("map-fallback").hidden = true;
+      id("fit-route").disabled = false;
+      id("locate").disabled = false;
+      id("show-next").disabled = false;
+      for (const row of rows.values()) row.pin.disabled = false;
+      id("fit-route").addEventListener("click", fit);
+      render();
+    }
+
+    let locationMarker;
+    let accuracyCircle;
+    function locate() {
+      const status = id("map-status");
+      if (!window.isSecureContext || !navigator.geolocation) {
+        status.textContent = "Konum için sayfayı Safari’de HTTPS adresinden aç.";
+        return;
+      }
+      const button = id("locate");
+      button.disabled = true;
+      status.textContent = "Konum aranıyor…";
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        const point = [coords.latitude, coords.longitude];
+        if (!locationMarker) {
+          locationMarker = L.circleMarker(point, {
+            radius: 8, color: "#fff", fillColor: "#167ec4", fillOpacity: 1, weight: 3,
+          }).bindTooltip("Konumun").addTo(map);
+          accuracyCircle = L.circle(point, {
+            radius: coords.accuracy, color: "#167ec4", weight: 1, fillOpacity: .12, interactive: false,
+          }).addTo(map);
+        } else {
+          locationMarker.setLatLng(point);
+          accuracyCircle.setLatLng(point).setRadius(coords.accuracy);
+        }
+        map.closePopup();
+        map.setView(point, 15, { animate: false });
+        status.textContent = "Konum gösteriliyor · yaklaşık " + Math.round(coords.accuracy) + " m doğruluk.";
+        button.disabled = false;
+      }, (error) => {
+        status.textContent = error.code === 1 ? "Konum izni verilmedi. Safari’nin site ayarlarından izin verebilirsin."
+          : error.code === 3 ? "Konum alınamadı, süre doldu. Tekrar dene."
+          : "Konum bulunamadı. Konum Servisleri’ni kontrol et.";
+        button.disabled = false;
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+    }
+
+    for (const mode of Object.values(modes)) {
+      const item = node("li");
+      const swatch = node("span", "swatch");
+      swatch.style.setProperty("--mode-color", mode.color);
+      swatch.setAttribute("aria-hidden", "true");
+      item.append(swatch, mode.label);
+      id("legend").append(item);
+    }
+    id("stops").append(...trip.map(makeStopRow));
+    for (const name of ["fit-route", "locate", "show-next"]) id(name).disabled = true;
+    for (const row of rows.values()) row.pin.disabled = true;
+    restore();
+    render();
+
+    id("complete-next").addEventListener("click", () => changeStop(nextStop, "done"));
+    id("skip-next").addEventListener("click", () => changeStop(nextStop, "skipped"));
+    id("show-next").addEventListener("click", () => showStopOnMap(nextStop));
+    id("locate").addEventListener("click", locate);
+    id("reset-trip").addEventListener("click", () => {
+      if (!window.confirm("Tamamlanan ve atlanan tüm duraklar ile kayıtlı saatler silinsin mi?")) return;
+      states = {};
+      save();
+      render();
+    });
+    window.addEventListener("hashchange", () => setNav(location.hash === "#program" ? "program" : "harita"));
+    window.addEventListener("storage", (event) => {
+      if (event.key === storeKey || event.key === null) {
+        restore();
+        render();
+      }
+    });
+    setNav(location.hash === "#program" ? "program" : "harita");
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) compareToPlan(); });
+    setInterval(compareToPlan, 15000);
+    document.addEventListener("DOMContentLoaded", initMap);
+  </script>
+</body>
+</html>
